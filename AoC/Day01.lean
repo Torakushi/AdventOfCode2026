@@ -3,33 +3,24 @@ import AoC.Util
 
 namespace Day01
 
-def frequencies (l: List Nat): Std.HashMap Nat Nat :=
- let rec aux (l1: List Nat) (m: Std.HashMap Nat Nat): Std.HashMap Nat Nat :=
-   match l1 with
-   | [] => m
-   | x::ys =>
-     let m' := if (m.contains x) then m.insert x (m[x]! + 1) else m.insert x 1
-     aux ys m'
-  aux l {}
-
-def multiplyTopThreeBy (m: Std.HashMap Nat Nat) (f: (Nat × Nat) -> (Nat × Nat) -> Bool): Nat :=
+def productOfTopThreeBy (le : Nat × Nat -> Nat × Nat -> Bool) (m : Std.HashMap Nat Nat) : Nat :=
   m.toList
-   |>.mergeSort f
+   |>.mergeSort le
    |>.take 3
    |>.map (fun a => a.1)
    |>.foldl Nat.mul 1
 
-def multiplyTopThree (m : Std.HashMap Nat Nat) : Nat :=
-  multiplyTopThreeBy m (fun a b => a.2 >= b.2)
+def productOfMostFrequent (m : Std.HashMap Nat Nat) : Nat :=
+  productOfTopThreeBy (fun a b => a.2 >= b.2) m
 
-def multiplyLastThree (m: Std.HashMap Nat Nat): Nat :=
-  multiplyTopThreeBy m (fun a b => a.2 <= b.2)
+def productOfLeastFrequent (m : Std.HashMap Nat Nat) : Nat :=
+  productOfTopThreeBy (fun a b => a.2 <= b.2) m
 
 def part1 (input : String) : Nat :=
-  multiplyTopThree (frequencies input.toNats)
+  productOfMostFrequent input.toNats!.frequencies
 
 def part2 (input : String) : Nat :=
-  multiplyLastThree (frequencies input.toNats)
+  productOfLeastFrequent input.toNats!.frequencies
 
 end Day01
 

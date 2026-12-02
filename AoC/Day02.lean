@@ -10,9 +10,9 @@ inductive Color where
   | g
   | b
   | v
-  deriving Repr, BEq
+  deriving Repr, BEq, Hashable
 
-def Color.toNat: Color -> Nat
+def Color.toNat : Color -> Nat
   | .r => 0
   | .o => 1
   | .y => 2
@@ -20,8 +20,7 @@ def Color.toNat: Color -> Nat
   | .b => 4
   | .v => 5
 
-
-def charToColor : Char → Option Color
+def Color.ofChar? : Char -> Option Color
   | 'r' => some .r
   | 'o' => some .o
   | 'y' => some .y
@@ -30,37 +29,28 @@ def charToColor : Char → Option Color
   | 'v' => some .v
   | _   => none
 
-def Color.distanceTo (a: Color) (c: Color): Nat :=
+def Color.distanceTo (a : Color) (c : Color) : Nat :=
   let aNat := a.toNat
   let cNat := c.toNat
   ((5 + cNat - aNat) % 6) + 1
 
-def getDistance (instructions: List Color): Nat :=
-  let rec getDistanceAux: (List Color) -> (current: Color) -> (acc: Nat) -> Nat
+def totalDistance (instructions : List Color) : Nat :=
+  let rec aux : List Color -> (current : Color) -> (acc : Nat) -> Nat
     | [], _, acc' => acc'
     | x::ys, c, acc' =>
       let dist := c.distanceTo x
-      getDistanceAux ys x (acc' + dist)
-  getDistanceAux instructions Color.r 0
+      aux ys x (acc' + dist)
+  aux instructions Color.r 0
 
-def getDistanceWithFold (instructions: List Color): Nat :=
-  let (_, total) := instructions.foldl
-    (fun (curr, tot) instruction => (instruction, tot + curr.distanceTo instruction))
-    (Color.r, 0)
-  total
-
-def frequencies (colors: List Color): Std.HashMap Nat Nat :=
-  colors.foldl (fun m' c => m'.insert c.toNat ((m'.getD c.toNat 0) + 1)) {}
-
-def part1 (input: String): Nat :=
-  getDistance (input.toList.filterMap charToColor)
+def part1 (input : String) : Nat :=
+  totalDistance (input.toList.filterMap Color.ofChar?)
 
 def part2 (input : String) : Nat :=
-  let c := frequencies (input.toList.filterMap charToColor)
+  let c := (input.toList.filterMap Color.ofChar?).frequencies
   let (_, total) := [Color.r, Color.v, Color.b, Color.g, Color.y, Color.o].foldl
     (fun (lastColor, total) n =>
-      if c.contains n.toNat then
-        (n, total + lastColor.distanceTo n + 6 * (c.getD n.toNat 0 - 1))
+      if c.contains n then
+        (n, total + lastColor.distanceTo n + 6 * (c.getD n 0 - 1))
       else
         (lastColor, total))
     (Color.r, 0)
