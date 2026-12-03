@@ -1,6 +1,6 @@
 name = "AdventOfCode2026"
 version = "0.1.0"
-defaultTargets = ["AoC", "day01", "day02"]
+defaultTargets = ["AoC", "day01", "day02", "day03"]
 
 [[lean_lib]]
 name = "AoC"
@@ -12,3 +12,7 @@ root = "AoC.Day01"
 [[lean_exe]]
 name = "day02"
 root = "AoC.Day02"
+
+[[lean_exe]]
+name = "day03"
+root = "AoC.Day03"
